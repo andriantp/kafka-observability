@@ -1,0 +1,45 @@
+groups:
+  - name: kafka-alerts
+    interval: 30s
+    rules:
+    - alert: ConsumerInactive
+      expr: rate(kafka_server_brokertopicmetrics_messagesin_total{topic="performance-test"}[1m]) > 0
+        and rate(kafka_server_brokertopicmetrics_totalfetchrequests_total{topic="performance-test"}[1m]) == 0
+      for: 1m
+      labels:
+        severity: warning
+      annotations:
+        description: "Producer aktif tapi consumer tidak fetch data → kemungkinan consumer lagging."
+
+    - alert: ProducerInactive
+      expr: rate(kafka_server_brokertopicmetrics_messagesin_total{topic="performance-test"}[1m]) == 0
+      for: 1m
+      labels:
+        severity: info
+      annotations:
+        description: "Producer is not active sending messages to topic performance-test."
+
+      # - alert: HighConsumerLag
+      #   expr: kafka_server_replicafetchermanager_maxlag_clientid_replica > 1000 # Single broker = 0 terus
+      #   for: 5m
+      #   labels:
+      #     severity: warning
+      #   annotations:
+      #     description: "Consumer lag above 1000 for more than 5 minutes."
+
+      # - alert: UnderReplicatedPartitions
+      #   expr: kafka_server_replicamanager_underreplicatedpartitions > 0
+      #   for: 1m
+      #   labels:
+      #     severity: critical
+      #   annotations:
+      #     description: "One or more Kafka partitions are under-replicated."
+      
+      # - alert: TestAlert
+      #   expr: vector(1) 
+      #   for: 1s
+      #   labels:
+      #     severity: info
+      #   annotations:
+      #     description: "This is a test alert to verify Alertmanager integration."
+

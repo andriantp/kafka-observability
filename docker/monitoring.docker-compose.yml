@@ -1,0 +1,63 @@
+services:
+  # JMX Exporter untuk Kafka
+  kafka-jmx-exporter:
+    image: bitnami/jmx-exporter:0.18.0
+    container_name: kafka-jmx-exporter
+    restart: unless-stopped
+    ports:
+      - "7071:7071"   # expose ke host
+    volumes:
+      - ./jmx-kafka.yml:/config.yml
+    command: 
+      - "7071"
+      - "/config.yml"
+    # environment:
+    #   # Host Kafka container
+    #   - SERVICE_HOST=kafka
+    #   - SERVICE_PORT=9092
+    # depends_on:
+    #   - kafka
+    networks:
+      - default
+
+  # Prometheus
+  prometheus:
+    image: prom/prometheus:v2.52.0
+    container_name: prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./alert.rules.yml:/etc/prometheus/alert.rules.yml
+    depends_on:
+      - kafka-jmx-exporter
+    networks:
+      - default
+
+  # Grafana
+  grafana:
+    image: grafana/grafana:11.1.0
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    depends_on:
+      - prometheus
+    networks:
+      - default
+
+  alertmanager:
+    image: prom/alertmanager:v0.26.0
+    container_name: alertmanager
+    restart: unless-stopped
+    ports:
+      - "9093:9093"
+    volumes:
+      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml
+    networks:
+      - default
+

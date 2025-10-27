@@ -1,0 +1,120 @@
+{
+  "id": null,
+  "title": "Kafka Monitoring Dashboard",
+  "timezone": "browser",
+  "schemaVersion": 38,
+  "version": 2,
+  "refresh": "30s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Broker Health",
+      "targets": [
+        { "expr": "up{job=\"kafka\"}", "legendFormat": "Broker" }
+      ],
+      "thresholds": {
+        "mode": "absolute",
+        "steps": [
+          { "color": "red", "value": 0 },
+          { "color": "green", "value": 1 }
+        ]
+      },
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 }
+    },
+    {
+      "type": "graph",
+      "title": "JVM Heap Memory Used",
+      "targets": [
+        { "expr": "jvm_memory_bytes_used{job=\"kafka\",area=\"heap\"}", "legendFormat": "Heap" }
+      ],
+      "thresholds": [
+        { "color": "yellow", "value": 0.75e9 },
+        { "color": "red", "value": 0.9e9 }
+      ],
+      "gridPos": { "x": 6, "y": 0, "w": 9, "h": 6 }
+    },
+    {
+      "type": "graph",
+      "title": "JVM GC Rate",
+      "targets": [
+        { "expr": "rate(jvm_gc_collection_seconds_count{job=\"kafka\"}[5m])", "legendFormat": "GC/sec" }
+      ],
+      "thresholds": [
+        { "color": "yellow", "value": 5 },
+        { "color": "red", "value": 10 }
+      ],
+      "gridPos": { "x": 15, "y": 0, "w": 9, "h": 6 }
+    },
+    {
+      "type": "graph",
+      "title": "Bytes In / Sec",
+      "targets": [
+        { "expr": "rate(kafka_server_brokertopicmetrics_bytesin_total{job=\"kafka\"}[5m])", "legendFormat": "Bytes In" }
+      ],
+      "gridPos": { "x": 0, "y": 6, "w": 8, "h": 6 }
+    },
+    {
+      "type": "graph",
+      "title": "Bytes Out / Sec",
+      "targets": [
+        { "expr": "rate(kafka_server_brokertopicmetrics_bytesout_total{job=\"kafka\"}[5m])", "legendFormat": "Bytes Out" }
+      ],
+      "gridPos": { "x": 8, "y": 6, "w": 8, "h": 6 }
+    },
+    {
+      "type": "graph",
+      "title": "Messages In / Sec",
+      "targets": [
+        { "expr": "rate(kafka_server_brokertopicmetrics_messagesin_total{job=\"kafka\"}[5m])", "legendFormat": "Messages In" }
+      ],
+      "gridPos": { "x": 16, "y": 6, "w": 8, "h": 6 }
+    },
+    {
+      "type": "graph",
+      "title": "Request Latency (p95)",
+      "targets": [
+        { "expr": "histogram_quantile(0.95, sum(rate(kafka_network_requestmetrics_requestlatencyms_bucket{job=\"kafka\"}[5m])) by (le, request))", "legendFormat": "{{request}}" }
+      ],
+      "thresholds": [
+        { "color": "yellow", "value": 200 },
+        { "color": "red", "value": 500 }
+      ],
+      "gridPos": { "x": 0, "y": 12, "w": 12, "h": 6 }
+    },
+    {
+      "type": "graph",
+      "title": "Request Rate per Type",
+      "targets": [
+        { "expr": "rate(kafka_network_requestmetrics_requests_total{job=\"kafka\"}[5m])", "legendFormat": "{{request}}" }
+      ],
+      "gridPos": { "x": 12, "y": 12, "w": 12, "h": 6 }
+    },
+    {
+      "type": "stat",
+      "title": "Under-Replicated Partitions",
+      "targets": [
+        { "expr": "kafka_server_replicamanager_underreplicatedpartitions{job=\"kafka\"}", "legendFormat": "URP" }
+      ],
+      "thresholds": {
+        "mode": "absolute",
+        "steps": [
+          { "color": "red", "value": 1 },
+          { "color": "green", "value": 0 }
+        ]
+      },
+      "gridPos": { "x": 0, "y": 18, "w": 6, "h": 4 }
+    },
+    {
+      "type": "graph",
+      "title": "Replica Lag",
+      "targets": [
+        { "expr": "kafka_server_replicafetchermanager_maxlag_clientid_replica{job=\"kafka\"}", "legendFormat": "{{clientId}}" }
+      ],
+      "thresholds": [
+        { "color": "yellow", "value": 1000 },
+        { "color": "red", "value": 5000 }
+      ],
+      "gridPos": { "x": 6, "y": 18, "w": 18, "h": 6 }
+    }
+  ]
+}
